@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: dark-ai-pro
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: NODE_VERSION
+        value: 22.11.0
+databases:
+  - name: dark-ai-pro-db
+    plan: free
+    databaseName: darkaipro
+    user: darkaipro
