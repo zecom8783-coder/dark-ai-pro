@@ -113,6 +113,28 @@ function toPg(sql) {
   let i = 0;
   return sql.replace(/\?/g, () => `$${++i}`);
 }
+async function openSqlite(file) {
+  try {
+    const { default: Database } = await import("better-sqlite3");
+    const db = new Database(file);
+    db.pragma("journal_mode = WAL");
+    return db;
+  } catch {
+    const { DatabaseSync } = await import("node:sqlite");
+    const db = new DatabaseSync(file);
+    return {
+      exec: (sql) => db.exec(sql),
+      prepare: (sql) => {
+        const stmt = db.prepare(sql);
+        return {
+          all: (...params) => stmt.all(...params),
+          run: (...params) => stmt.run(...params),
+          get: (...params) => stmt.get(...params)
+        };
+      }
+    };
+  }
+}
 async function initDb() {
   const url = process.env.DATABASE_URL;
   if (url) {
@@ -122,11 +144,9 @@ async function initDb() {
     kind = "postgres";
     for (const ddl of TABLES) await pool.query(ddl);
   } else {
-    const { default: Database } = await import("better-sqlite3");
     const file = process.env.SQLITE_PATH || path.join(process.cwd(), "data", "dark-ai-pro.db");
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    sqlite = new Database(file);
-    sqlite.pragma("journal_mode = WAL");
+    sqlite = await openSqlite(file);
     kind = "sqlite";
     for (const ddl of TABLES) sqlite.exec(ddl);
   }
