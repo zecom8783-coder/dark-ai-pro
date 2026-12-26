@@ -2660,6 +2660,23 @@ ${findings.map((f, i) => `${i + 1}. [${f.severity}] ${f.title} \u2014 ${f.detail
       next(err);
     }
   });
+  app.delete("/api/admin/users/:id", auth, adminOnly, async (req, res, next) => {
+    try {
+      const target = await one("SELECT id, email FROM users WHERE id = ?", [req.params.id]);
+      if (!target) return fail(res, 404, "not_found", "\u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F");
+      await run("UPDATE tokens SET revoked = 1 WHERE user_id = ?", [target.id]);
+      await run("DELETE FROM messages WHERE user_id = ?", [target.id]);
+      await run("DELETE FROM conversations WHERE user_id = ?", [target.id]);
+      await run("DELETE FROM scans WHERE user_id = ?", [target.id]);
+      await run("DELETE FROM projects WHERE user_id = ?", [target.id]);
+      await run("DELETE FROM files WHERE user_id = ?", [target.id]);
+      await run("DELETE FROM users WHERE id = ?", [target.id]);
+      await logAudit({ userId: req.user.id, action: "admin_user_delete", detail: { target: target.email }, ip: req.ip });
+      res.json({ deleted: true, id: target.id });
+    } catch (err) {
+      next(err);
+    }
+  });
   app.get("/api/admin/audit", auth, adminOnly, async (_req, res, next) => {
     try {
       const rows = await all("SELECT a.id, a.user_id, u.email, a.action, a.detail, a.ip, a.created_at FROM audit a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.created_at DESC LIMIT 200", []);
