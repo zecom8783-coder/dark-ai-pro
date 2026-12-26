@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DARK AI PRO</title>
+<meta name="description" content="مساعد ذكاء اصطناعي ومركز فحص أمني يعمل بالكامل في المتصفح، بمفتاحك الخاص.">
+<link rel="stylesheet" href="./app.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230b0d11'/><text x='16' y='23' font-size='20' text-anchor='middle' fill='%23ff2d55' font-family='sans-serif'>D</text></svg>">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo">DARK AI PRO</span>
+      <span class="tag">يعمل في المتصفح</span>
+    </div>
+
+    <nav class="nav">
+      <button data-go="chat" class="active">◈ المحادثة</button>
+      <button data-go="security">⛨ مركز الأمن</button>
+      <button data-go="settings">⚙ الإعدادات</button>
+    </nav>
+
+    <div class="convos-panel" data-view="chat">
+      <div class="search-row">
+        <input id="search" type="search" placeholder="بحث في المحادثات">
+      </div>
+      <button id="new-chat" class="primary block">+ محادثة جديدة</button>
+      <div id="convos" class="convos"></div>
+    </div>
+
+    <div class="sidebar-foot">
+      <a href="./DARK-AI-PRO.apk" class="apk-link" download>⬇ تحميل تطبيق أندرويد</a>
+      <span class="tiny">لا خادم · لا حساب · بياناتك على جهازك</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="view" data-view="chat">
+      <header class="topbar">
+        <h1 id="chat-title">محادثة</h1>
+        <span class="model-badge" id="model-badge"></span>
+      </header>
+      <div id="messages" class="messages"></div>
+      <div class="composer">
+        <div id="attachments" class="attachments"></div>
+        <div class="composer-row">
+          <button id="attach" class="icon" title="إرفاق ملف">📎</button>
+          <input id="file-input" type="file" multiple hidden>
+          <textarea id="input" rows="1" placeholder="اكتب رسالتك… (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
+          <button id="send" class="primary">إرسال</button>
+          <button id="stop" class="ghost" hidden>إيقاف</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" data-view="security" hidden>
+      <header class="topbar"><h1>مركز الأمن</h1><span class="model-badge">فحص سلبي للكود داخل المتصفح</span></header>
+      <div class="pane">
+        <p class="note">افحص ملفات الكود التي تملكها. القواعد تعمل هنا في المتصفح: لا يُرسل أي ملف إلى أي خادم.</p>
+        <div class="scan-grid">
+          <div>
+            <label for="scan-name">اسم الملف (للصق كود)</label>
+            <input id="scan-name" type="text" placeholder="app.js">
+            <textarea id="scan-code" rows="10" placeholder="الصق الكود هنا…"></textarea>
+          </div>
+          <div>
+            <label for="scan-files">أو ارفع ملفات كود</label>
+            <input id="scan-files" type="file" multiple>
+            <p class="note small">js · ts · jsx · tsx · py · java · kt · php · sql · c · cpp</p>
+            <p class="note small">فحص موقع يعمل على الإنترنت يحتاج نسخة الخادم، وهو غير متاح هنا.</p>
+          </div>
+        </div>
+        <div class="row">
+          <button id="scan-run" class="primary">افحص الآن</button>
+          <button id="scan-report" class="ghost">تقرير PDF</button>
+          <button id="scan-clear" class="ghost">تفريغ</button>
+        </div>
+        <div id="findings" class="findings"></div>
+      </div>
+    </section>
+
+    <section class="view" data-view="settings" hidden>
+      <header class="topbar"><h1>الإعدادات</h1><span class="model-badge">تُحفظ على هذا الجهاز فقط</span></header>
+      <div class="pane">
+        <div class="field">
+          <label for="api-key">مفتاح Gemini API</label>
+          <input id="api-key" type="password" autocomplete="off" placeholder="AIza…">
+          <p class="note small">المفتاح يُخزَّن في متصفحك ويُستخدم للاتصال بـGoogle مباشرة. لا يمر على أي خادم لنا. أنشئ مفتاحًا من aistudio.google.com.</p>
+        </div>
+        <div class="row">
+          <button id="test-key" class="ghost">تحقق من المفتاح</button>
+        </div>
+        <div class="field">
+          <label for="model">النموذج</label>
+          <select id="model"></select>
+        </div>
+        <div class="field">
+          <label for="temperature">درجة الإبداع: <span id="temp-value">0.6</span></label>
+          <input id="temperature" type="range" min="0" max="1" step="0.1" value="0.6">
+        </div>
+        <div class="row">
+          <button id="save-settings" class="primary">حفظ</button>
+        </div>
+        <hr>
+        <div class="row">
+          <button id="export" class="ghost">تصدير نسخة احتياطية</button>
+          <button id="clear" class="danger">حذف كل المحادثات</button>
+        </div>
+        <p class="note small">لا يوجد تسجيل دخول ولا خادم: المحادثات والمفتاح في IndexedDB على هذا الجهاز. مسح بيانات المتصفح يمسحها — صدّر نسخة احتياطية لو تهمك.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
